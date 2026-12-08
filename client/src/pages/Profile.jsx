@@ -150,7 +150,10 @@ export default function Profile() {
 
   return (
     <section className="panel">
+    <div style={{display:'flex', justifyContent:'space-between'}}>
       <h1>{user && <p>{user.name}</p>}</h1>
+      <button style={{height:'30px'}} onClick={()=>navigate('/editprofile')}>Edit Profile</button>
+      </div>
       {user?.hobbies?.map(hob => <h3 key={hob}>{hob}</h3>)}
      
       <p>{message}</p>

@@ -1,4 +1,14 @@
 * { box-sizing: border-box; }
+
+.fixed-div{
+    position:fixed;
+    right: 20px;
+    background-color: beige;
+    padding: 20px;
+    border:2px solid #124ba9;
+    border-radius: 20px;
+}
+
 body { margin: 0; font-family: Arial, sans-serif; }
 .app { --bg: #f7f9fc; --surface: #fff; --text: #142a44; --muted: #5b6d82; --line: #dce5ee; --accent: #165bce; --soft: #eaf2ff; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
 .app[data-theme='dark'] { --bg: #101923; --surface: #192633; --text: #edf4ff; --muted: #acbdd0; --line: #344557; --accent: #91baff; --soft: #263e5b; color-scheme: dark; }

@@ -5,6 +5,9 @@ import bcrypt from "bcrypt";
 import cors from "cors";
 import jwt from "jsonwebtoken";
 import cookieParser from "cookie-parser";
+import multer from "multer";
+import path from "node:path";
+
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -17,6 +20,22 @@ app.use(
   }),
 );
 
+
+const uploadDir = path.resolve("uploads");
+const upload = multer({
+  dest: uploadDir,
+  // limits: { fileSize: 2 * 1024 * 1024 },
+});
+
+app.use("/uploads", express.static(uploadDir));
+
+app.post("/edit", upload.single("avatar"), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: "Choose a profile photo." });
+  }
+
+  res.json({ avatarUrl: `/uploads/${req.file.filename}` });
+});
 // console.log(Users[0].password)
 
 app.get("/api/flights", (req, res) => {
@@ -35,7 +54,8 @@ app.post("/signup", async (req, res) => {
   let user = Users.find((obj) => obj.email == email);
   if (user !== undefined)
     return res.status(409).json({
-      message: "Email already registered. Please use a different email or log in.",
+      message:
+        "Email already registered. Please use a different email or log in.",
     });
 
   let hashedPass = await bcrypt.hash(password, 10);
@@ -47,56 +67,49 @@ app.post("/signup", async (req, res) => {
     .json({ message: `User with name ${name} is successfully registered` });
 });
 
-app.post("/login", async(req,res)=>{
+app.post("/login", async (req, res) => {
+  const { email, password } = req.body;
 
-    const {email,password} = req.body;
+  const user = Users.find((obj) => obj.email == email);
 
-    const user = Users.find(obj => obj.email == email)
+  if (!user) {
+    return res.status(401).json({
+      message: "User is not registered",
+    });
+  }
 
-    if(!user){
-        return res.status(401).json({
-            message : "User is not registered"
-        })
-    }
+  const passCheck = await bcrypt.compare(password, user.password);
 
-    const passCheck = await bcrypt.compare(password, user.password)
+  if (passCheck == false) {
+    res.status(404).json({
+      message: "Password is incorrect",
+    });
+  } else {
+    const token = jwt.sign({ email: user.email }, process.env.JWT_SECRET, {
+      expiresIn: "1h",
+    });
 
-    if(passCheck == false){
-        res.status(404).json({
-            message:"Password is incorrect"
-        });
-    }
-    else{
-        const token = jwt.sign(
-            {email: user.email},
-            process.env.JWT_SECRET,
-            {expiresIn : "1h"}
-        );
+    console.log("jwt token from /login controller", token);
 
-        console.log("jwt token from /login controller", token)
+    res.cookie("jwtToken", token, {
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 24 * 60 * 60,
+    });
 
-        res.cookie("jwtToken",token,{
-            httpOnly:true,
-            sameSite:'lax',
-            maxAge: 24*60*60
-        });
+    res.status(201).json({
+      user: user,
+      message: "User successfully logged in",
+    });
+  }
+});
 
-        res.status(201).json({
-            user: user,
-            message : "User successfully logged in"
-        })
 
-    }
+app.get("/logout", (req, res) => {
+  res.clearCookie("jwtToken");
 
-})
-
-app.get("/logout",(req,res)=>{
-
-  res.clearCookie('jwtToken')
-
-  res.status(200).json({message:"User successfully loggedout"})
-})
-
+  res.status(200).json({ message: "User successfully loggedout" });
+});
 
 app.get("/users", (req, res) => {
   res.send(Users);

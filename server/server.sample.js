@@ -47,3 +47,25 @@ app.post("/login", async (req, res) => {
     });
   }
 });
+
+
+
+
+import multer from "multer";
+import path from "node:path";
+
+const uploadDir = path.resolve("uploads");
+const upload = multer({
+  dest: uploadDir,
+  limits: { fileSize: 2 * 1024 * 1024 },
+});
+
+app.use("/uploads", express.static(uploadDir));
+
+app.post("/edit", upload.single("avatar"), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: "Choose a profile photo." });
+  }
+
+  res.json({ avatarUrl: `/uploads/${req.file.filename}` });
+});
