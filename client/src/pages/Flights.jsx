@@ -1,16 +1,36 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import FlightCard from "../components/FlightCard";
 import { API_URL } from "../api";
+
+function savedFlightsReducer(ids,action) {
+  if (action.type === "toggle") {
+    const id = action.id;
+
+    if (ids.includes(id)) {
+      return ids.filter((savedId) => savedId !== id);
+    }
+
+    return [...ids, id];
+  }
+  if (action.type === "clear-all") {
+    return [];
+  }
+  return ids;
+}
 
 export default function Flights() {
   const [flights, setFlights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-const [savedIds, setSavedIds] = useState([]);
+  // const [savedIds, setSavedIds] = useState([]);
+  const [savedIds, dispatch] = useReducer(savedFlightsReducer, []);
 
+  function handleClear() {
+    dispatch({ type: "clear-all" });
+  }
 
   useEffect(() => {
-    console.log('from flights page component',savedIds)
+    // console.log("from flights page component", savedIds);
     const controller = new AbortController();
     async function loadFlights() {
       try {
@@ -33,11 +53,14 @@ const [savedIds, setSavedIds] = useState([]);
     loadFlights();
     // Cancel a pending request when this page unmounts.
     return () => controller.abort();
-  }, [savedIds]);
+  }, []);
 
   return (
     <section>
       <div className="fixed-div">{savedIds.length}</div>
+      <button onClick={handleClear} className="clear button">
+        ClearAll
+      </button>
       <div className="page-heading">
         <span className="eyebrow">FIND YOUR NEXT DESTINATION</span>
         <h1>Explore flights</h1>
@@ -61,7 +84,13 @@ const [savedIds, setSavedIds] = useState([]);
       {!loading && !error && (
         <div className="flight-grid">
           {flights.map((flight) => (
-            <FlightCard  ids = {savedIds} setIds = {setSavedIds} key={flight.id} flight={flight} />
+            // <FlightCard  ids = {savedIds} setIds = {setSavedIds} key={flight.id} flight={flight} />
+            <FlightCard
+              key={flight.id}
+              flight={flight}
+              ids={savedIds}
+              dispatch={dispatch}
+            />
           ))}
         </div>
       )}

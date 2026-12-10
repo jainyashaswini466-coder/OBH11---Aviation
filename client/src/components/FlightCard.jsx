@@ -1,24 +1,27 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-export default function FlightCard({ flight, ids, setIds }) {
-
-
-
-function handleSave(id) {
-    // console.log("Flight saved with id:", id);
-    
-    ids.includes(id)? setIds(ids.filter(flight=> flight!==id)) : setIds([...ids,id])
-
-    // console.log(ids)
-}
-
-
-
-// useEffect(() => {
-//     console.log("Updated array:", ids);
-//     console.log("Updated length:", ids.length);
-// }, [ids]);
+// export default function FlightCard({ flight, ids, setIds }) {
+export default function FlightCard({ flight, ids, dispatch }) {
   
+  
+  function handleSave(id) {
+    dispatch({ type: "toggle", id });
+  }
+
+  // function handleSave(id) {
+  //   // console.log("Flight saved with id:", id);
+
+  //   ids.includes(id)
+  //     ? setIds(ids.filter((flight) => flight !== id))
+  //     : setIds([...ids, id]);
+
+  //   // console.log(ids)
+  // }
+
+  // useEffect(() => {
+  //     console.log("Updated array:", ids);
+  //     console.log("Updated length:", ids.length);
+  // }, [ids]);
 
   return (
     <article className="flight-card">
@@ -42,8 +45,8 @@ function handleSave(id) {
           <small>One-way from</small>
           <strong>₹{flight.price.toLocaleString("en-IN")}</strong>
         </div>
-        <button onClick={()=>handleSave(flight.id)} className="button ">
-          {ids.includes(flight.id)?"Remove":"Save"}
+        <button onClick={() => handleSave(flight.id)} className="button ">
+          {ids.includes(flight.id) ? "Remove" : "Save"}
         </button>
         <Link className="button secondary" to={`/flights/${flight.id}`}>
           View details

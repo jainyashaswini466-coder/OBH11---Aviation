@@ -3,10 +3,17 @@
 .fixed-div{
     position:fixed;
     right: 20px;
-    background-color: beige;
+    font-weight: bold;
+    background-color: rgb(50, 0, 252);
+    color: white;
     padding: 20px;
     border:2px solid #124ba9;
     border-radius: 20px;
+}
+
+.clear{
+    position:fixed;
+    right:100px
 }
 
 body { margin: 0; font-family: Arial, sans-serif; }
