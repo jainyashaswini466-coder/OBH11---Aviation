@@ -8,6 +8,10 @@ export default function FlightDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  function handleBook(){
+
+  }
+  
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -39,7 +43,10 @@ export default function FlightDetails() {
       <h1>{flight.origin} → {flight.destination}</h1><p>{flight.airline} · {flight.route}</p>
       <div className="detail-times"><div><small>Departure</small><strong>{flight.departure}</strong><span>{flight.origin}</span></div><span>{flight.duration}</span><div><small>Arrival</small><strong>{flight.arrival}</strong><span>{flight.destination}</span></div></div>
       <dl><div><dt>Aircraft</dt><dd>{flight.aircraft}</dd></div><div><dt>Baggage allowance</dt><dd>{flight.baggage}</dd></div><div><dt>Sample one-way fare</dt><dd>₹{flight.price.toLocaleString('en-IN')}</dd></div></dl>
-      <p className="muted">Fictional flight data for practice. Booking will be added in a future class.</p>
+      <div className='book-btn'>
+      <button className='button' onClick={handleBook}>Book</button>
+      {/* <p className="muted">Fictional flight data for practice. Booking will be added in a future class.</p> */}
+      </div>
     </article>}
   </section>;
 }

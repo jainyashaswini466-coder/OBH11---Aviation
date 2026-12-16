@@ -53,10 +53,11 @@ export default function Flights() {
     loadFlights();
     // Cancel a pending request when this page unmounts.
     return () => controller.abort();
-  }, []);
+  },[]);
 
   return (
     <section>
+      {console.log('flights page re0rendered')}
       <div className="fixed-div">{savedIds.length}</div>
       <button onClick={handleClear} className="clear button">
         ClearAll
@@ -88,7 +89,7 @@ export default function Flights() {
             <FlightCard
               key={flight.id}
               flight={flight}
-              ids={savedIds}
+              ids={savedIds }
               dispatch={dispatch}
             />
           ))}

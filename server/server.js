@@ -7,7 +7,8 @@ import jwt from "jsonwebtoken";
 import cookieParser from "cookie-parser";
 import multer from "multer";
 import path from "node:path";
-
+import mongoose from 'mongoose'
+import User from './Model/User.js'
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -19,6 +20,12 @@ app.use(
     credentials: true,
   }),
 );
+
+const URL = process.env.MONGO_URL
+// console.log(URL)
+await mongoose.connect(URL)
+.then(()=>console.log("MongoDB connected"))
+.catch(err=>console.log(err))
 
 
 const uploadDir = path.resolve("uploads");
@@ -39,8 +46,16 @@ app.post("/edit", upload.single("avatar"), (req, res) => {
 // console.log(Users[0].password)
 
 app.get("/api/flights", (req, res) => {
+  console.log('api hit')
+  
+  let {origin,destination} = req.query
+
+  req.query ? console.log(origin, destination) : console.log(`can't get query object`)
+
   res.json(flights);
 });
+
+// http://localhost:5000/api/flights?origin=Delhi&destination=Hyderabad
 
 app.get("/api/flights/:id", (req, res) => {
   const flight = flights.find((flight) => flight.id === req.params.id);
@@ -51,8 +66,9 @@ app.get("/api/flights/:id", (req, res) => {
 app.post("/signup", async (req, res) => {
   const { name, email, password } = req.body;
 
-  let user = Users.find((obj) => obj.email == email);
-  if (user !== undefined)
+  // let user = Users.find((obj) => obj.email == email);
+  let user = await User.findOne({email : email})
+  if (user)
     return res.status(409).json({
       message:
         "Email already registered. Please use a different email or log in.",
@@ -61,7 +77,7 @@ app.post("/signup", async (req, res) => {
   let hashedPass = await bcrypt.hash(password, 10);
 
   Users.push({ name, email, password: hashedPass, hobbies: [] });
-
+    User.create({name, email, password: hashedPass })
   return res
     .status(201)
     .json({ message: `User with name ${name} is successfully registered` });
@@ -70,7 +86,9 @@ app.post("/signup", async (req, res) => {
 app.post("/login", async (req, res) => {
   const { email, password } = req.body;
 
-  const user = Users.find((obj) => obj.email == email);
+  const user = await User.findOne({email : email});
+
+  // console.log('login api hit', user)
 
   if (!user) {
     return res.status(401).json({
@@ -115,7 +133,7 @@ app.get("/users", (req, res) => {
   res.send(Users);
 });
 
-function verifyToken(req, res, next) {
+async function verifyToken(req, res, next) {
   // const authorization = req.headers.authorization;
 
   // if (!authorization?.startsWith("Bearer ")) {
@@ -129,11 +147,12 @@ function verifyToken(req, res, next) {
   const payload = jwt.verify(token, process.env.JWT_SECRET);
   console.log("payload", payload);
 
-  const foundUser = Users.find((user) => user.email === payload.email);
+  const foundUser = await User.findOne({email : payload.email });
   if (!token || !foundUser) {
     return res.status(401).json({ message: "Invalid token" });
   }
   req.user = foundUser;
+  console.log(foundUser)
   next();
 }
 
