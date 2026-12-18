@@ -10,11 +10,8 @@ export default function Signup() {
   const [message, setMessage] = useState("");
 
   async function submit(e) {
-
     e.preventDefault();
-
     try {
-
       const response = await fetch("http://localhost:5000/signup", {
 
         method: "POST", headers: { "Content-Type": "application/json" },

@@ -1,20 +1,19 @@
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
 
 const flightSchema = new mongoose.Schema({
-    flightNumber :{
-        type: String,
-        unique : true
-    } ,
-    airline : String,
-    origin : String,
-    destination : String,
-    departure : Date,
-    arrival : Date,
-    price : Number,
-    totalSeats : Number,
-    availableSeats : Number
-})
+  id: { type: String, required: true, unique: true },
+  flightNumber: { type: String, required: true },
+  airline: String,
+  origin: { type: String, required: true },
+  destination: { type: String, required: true },
+  departure: String,
+  arrival: String,
+  duration: String,
+  route: String,
+  aircraft: String,
+  baggage: String,
+  price: { type: Number, required: true, min: 0 },
+  seatRows: { type: Number, default: 3, min: 1 },
+});
 
-const Flight = mongoose.model('Flight', flightSchema)
-
-export default Flight
+export default mongoose.model("Flight", flightSchema);

@@ -44,7 +44,8 @@ export default function FlightDetails() {
       <div className="detail-times"><div><small>Departure</small><strong>{flight.departure}</strong><span>{flight.origin}</span></div><span>{flight.duration}</span><div><small>Arrival</small><strong>{flight.arrival}</strong><span>{flight.destination}</span></div></div>
       <dl><div><dt>Aircraft</dt><dd>{flight.aircraft}</dd></div><div><dt>Baggage allowance</dt><dd>{flight.baggage}</dd></div><div><dt>Sample one-way fare</dt><dd>₹{flight.price.toLocaleString('en-IN')}</dd></div></dl>
       <div className='book-btn'>
-      <button className='button' onClick={handleBook}>Book</button>
+      {/* <button className='button' onClick={handleBook}>Continue</button> */}
+      <Link className="button" to={`/flights/${flight.id}/book`}>Book</Link>
       {/* <p className="muted">Fictional flight data for practice. Booking will be added in a future class.</p> */}
       </div>
     </article>}

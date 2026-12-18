@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useState } from "react";
 import FlightCard from "../components/FlightCard";
 import { API_URL } from "../api";
+import { useSearchParams } from "react-router-dom"
 
 function savedFlightsReducer(ids,action) {
   if (action.type === "toggle") {
@@ -18,12 +19,24 @@ function savedFlightsReducer(ids,action) {
   return ids;
 }
 
+
 export default function Flights() {
   const [flights, setFlights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   // const [savedIds, setSavedIds] = useState([]);
   const [savedIds, dispatch] = useReducer(savedFlightsReducer, []);
+
+  const [params] = useSearchParams();
+  const origin = (params.get("origin") ?? "").trim().toLowerCase();
+  const destination = (params.get("destination") ?? "").trim().toLowerCase();
+
+  const matches = flights.filter((flight) =>
+    (!origin || flight.origin.toLowerCase() === origin) &&
+    (!destination || flight.destination.toLowerCase() === destination)
+  );
+
+  const visibleFlights = matches.length ? matches : flights;
 
   function handleClear() {
     dispatch({ type: "clear-all" });
@@ -58,10 +71,10 @@ export default function Flights() {
   return (
     <section>
       {console.log('flights page re0rendered')}
-      <div className="fixed-div">{savedIds.length}</div>
+      {/* <div className="fixed-div">{savedIds.length}</div>
       <button onClick={handleClear} className="clear button">
         ClearAll
-      </button>
+      </button> */}
       <div className="page-heading">
         <span className="eyebrow">FIND YOUR NEXT DESTINATION</span>
         <h1>Explore flights</h1>
@@ -84,7 +97,8 @@ export default function Flights() {
       )}
       {!loading && !error && (
         <div className="flight-grid">
-          {flights.map((flight) => (
+          {/* <span>{visibleFlights.length}</span> */}
+          {visibleFlights.map((flight) => (
             // <FlightCard  ids = {savedIds} setIds = {setSavedIds} key={flight.id} flight={flight} />
             <FlightCard
               key={flight.id}

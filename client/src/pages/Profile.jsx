@@ -1,124 +1,52 @@
-// import React from 'react';
-
-// const DUMMY_USER = {
-//   name: 'Aarav Sharma',
-//   pastBookings: [
-//     {
-//       id: 'PNR-9482X',
-//       route: 'HYD → DEL',
-//       airline: 'IndiGo',
-//       flightNo: '6E-204',
-//       date: '14 Oct 2026',
-//       status: 'Completed',
-//     },
-//     {
-//       id: 'PNR-7104K',
-//       route: 'DEL → LHR',
-//       airline: 'Air India',
-//       flightNo: 'AI-111',
-//       date: '22 Aug 2026',
-//       status: 'Completed',
-//     },
-//     {
-//       id: 'PNR-3391M',
-//       route: 'BLR → BOM',
-//       airline: 'Akasa Air',
-//       flightNo: 'QP-1108',
-//       date: '05 Jun 2026',
-//       status: 'Completed',
-//     },
-//   ],
-// };
-// const token = localStorage.getItem('token')
-
-// fetch('http://localhost:5000/profile',{
-//     method:'POST',
-//     headers:{
-//         'Content-type':'application/json',
-//         'Authorization':`Bearer ${token}`
-//     }
-// })
-
-// export default function Profile({ user = DUMMY_USER }) {
-//   // Get initials for a simple avatar circle
-//   const initials = user.name
-//     .split(' ')
-//     .map((n) => n[0])
-//     .join('')
-//     .toUpperCase();
-
-//   return (
-//     <div className="max-w-2xl mx-auto p-6 font-sans text-slate-800">
-//       {/* Header: Person's Name */}
-//       <div className="flex items-center gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm mb-6">
-//         <div className="w-14 h-14 rounded-full bg-sky-600 text-white flex items-center justify-center text-xl font-bold">
-//           {initials}
-//         </div>
-//         <div>
-//           <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-//             Passenger Profile
-//           </p>
-//           <h1 className="text-2xl font-bold text-slate-900">{user.name}</h1>
-//         </div>
-//       </div>
-
-//       {/* Past Bookings List */}
-//       <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-//         <div className="px-6 py-4 border-b border-slate-100">
-//           <h2 className="text-lg font-semibold text-slate-800">Past Bookings</h2>
-//         </div>
-
-//         <div className="divide-y divide-slate-100">
-//           {user.pastBookings.map((booking) => (
-//             <div
-//               key={booking.id}
-//               className="p-5 flex items-center justify-between hover:bg-slate-50 transition"
-//             >
-//               <div>
-//                 <div className="flex items-center gap-2">
-//                   <span className="font-bold text-slate-900">{booking.route}</span>
-//                   <span className="text-xs font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
-//                     {booking.id}
-//                   </span>
-//                 </div>
-//                 <p className="text-sm text-slate-500 mt-1">
-//                   {booking.airline} ({booking.flightNo}) • {booking.date}
-//                 </p>
-//               </div>
-
-//               <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-//                 {booking.status}
-//               </span>
-//             </div>
-//           ))}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-
-import { useEffect, useState } from "react";
-import {useNavigate} from 'react-router-dom'
+import { useRef, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function Profile() {
   const [message, setMessage] = useState("Checking token...");
   const [user, setUser] = useState(null);
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const editDialog = useRef(null);
+  const [uploadError, setUploadError] = useState("");
 
-  async function handleLogout(){
+  async function handleAvatarUpload(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setUploadError("");
 
-    const res = await fetch('http://localhost:5000/logout')
-    const response = await res.json()
-    
-    // if(!response.ok) return 
+    try {
+      const response = await fetch("http://localhost:5000/edit", {
+        method: "POST",
+        credentials: "include",
+        body: new FormData(form),
+      });
 
-    console.log('response',response)
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error ?? data.message ?? "Upload failed.");
+      }
 
-        navigate('/login')
+      setUser((current) => ({ ...current, avatarUrl: data.avatarUrl }));
+      form.reset();
+      editDialog.current.close();
+    } catch (error) {
+      setUploadError(error.message);
+    }
   }
 
+  async function handleLogout() {
+    const res = await fetch("http://localhost:5000/logout", {
+      method: "GET",
+      credentials: "include",
+    });
+    const response = await res.json();
+
+    // if(!response.ok) return
+
+    console.log("response", response);
+
+    navigate("/login");
+  }
 
   useEffect(() => {
     async function loadProfile() {
@@ -126,11 +54,11 @@ export default function Profile() {
 
       try {
         const response = await fetch("http://localhost:5000/profile", {
-          method:'GET',
-          credentials: 'include',
+          method: "GET",
+          credentials: "include",
           // headers: {
           //   Authorization: `Bearer ${token || ""}` //'Bearer #reh244@#@$2b4hbhx'
-          // 
+          //
         });
 
         const data = await response.json();
@@ -150,22 +78,72 @@ export default function Profile() {
 
   return (
     <section className="panel">
-    <div style={{display:'flex', justifyContent:'space-between'}}>
-      <h1>{user && <p>{user.name}</p>}</h1>
-      <button style={{height:'30px'}} onClick={()=>navigate('/editprofile')}>Edit Profile</button>
-      </div>
-      {user?.hobbies?.map(hob => <h3 key={hob}>{hob}</h3>)}
-     
-      <p>{message}</p>
-      {user && <p>Email: {user.email}</p> }
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <h1>{user && <p>{user.name}</p>}</h1>
+        {/* <button
+          style={{ height: "30px" }}
+          onClick={() => navigate("/editprofile")}
+        >
+          Edit Profile
+        </button> */}
+        {user && (
+          <>
+            {user.avatarUrl && (
+              <img
+                src={`http://localhost:5000${user.avatarUrl}`}
+                alt="Profile photo"
+                width={100}
+              />
+            )}
 
-      {user !== null 
-      ? <button onClick={handleLogout}
-        >Logout</button> 
-        :<button onClick={()=>{
-        
-        navigate('/login')
-        }}>Login</button>}
+            <button
+              type="button"
+              onClick={() => editDialog.current.showModal()}
+            >
+              Edit profile
+            </button>
+
+            <dialog ref={editDialog} aria-labelledby="edit-profile-title">
+              <h2 id="edit-profile-title">Edit profile</h2>
+
+              <form onSubmit={handleAvatarUpload}>
+                <label>
+                  Profile photo
+                  <input type="file" name="avatar" accept="image/*" required />
+                </label>
+
+                {uploadError && <p role="alert">{uploadError}</p>}
+
+                <button type="submit">Save photo</button>
+                <button
+                  type="button"
+                  onClick={() => editDialog.current.close()}
+                >
+                  Cancel
+                </button>
+              </form>
+            </dialog>
+          </>
+        )}
+      </div>
+      {user?.hobbies?.map((hob) => (
+        <h3 key={hob}>{hob}</h3>
+      ))}
+
+      <p>{message}</p>
+      {user && <p>Email: {user.email}</p>}
+
+      {user !== null ? (
+        <button onClick={handleLogout}>Logout</button>
+      ) : (
+        <button
+          onClick={() => {
+            navigate("/login");
+          }}
+        >
+          Login
+        </button>
+      )}
     </section>
   );
 }

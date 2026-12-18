@@ -45,11 +45,11 @@ export default function FlightCard({ flight, ids, dispatch }) {
           <small>One-way from</small>
           <strong>₹{flight.price.toLocaleString("en-IN")}</strong>
         </div>
-        <button onClick={() => handleSave(flight.id)} className="button ">
+        {/* <button onClick={() => handleSave(flight.id)} className="button ">
           {ids.includes(flight.id) ? "Remove" : "Save"}
-        </button>
-        <Link className="button secondary" to={`/flights/${flight.id}`}>
-          View details
+        </button> */}
+        <Link className="button" to={`/flights/${flight.id}`}>
+          Book
         </Link>
       </div>
     </article>
