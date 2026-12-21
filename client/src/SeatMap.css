@@ -1,0 +1,53 @@
+.seat-map {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  width: fit-content;
+  padding: 20px 50px;
+  border: 2px solid #cbd5e1;
+  border-radius: 100px 30px 30px 100px;
+  background-color: #f8fafc;
+}
+
+.seat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.aisle {
+  width: 38px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+}
+
+.seat {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #93c5fd;
+  border-bottom: 4px solid #93c5fd;
+  border-radius: 8px;
+  background-color: #dbeafe;
+  color: #1e40af;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.seat:hover {
+  background-color: #93c5fd;
+}
+
+.aisle {
+  width: 30px;
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+}

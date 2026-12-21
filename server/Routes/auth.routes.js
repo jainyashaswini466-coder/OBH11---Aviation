@@ -101,6 +101,7 @@ router.post("/login", async (req, res) => {
     user: publicUser(user),
   });
 });
+// jwt token creation
 
 router.get("/logout", (req, res) => {
   res.clearCookie("jwtToken", cookieOptions);

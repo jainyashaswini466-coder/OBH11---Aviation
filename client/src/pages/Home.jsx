@@ -18,7 +18,7 @@ export default function Home() {
           <option value="Delhi" />
           <option value="Hyderabad" />
           <option value="Mumbai" />
-          <option value="Bangalore" />
+          <option value="bengaluru" />
           <option value="Chennai" />
         </datalist>
 

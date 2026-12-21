@@ -32,6 +32,6 @@ const userSchema = new mongoose.Schema({
 
 // Export as a model to interact with the 'users' collection
 // module.exports = mongoose.model('User', userSchema);
-const User = mongoose.model('User', userSchema)
+const User = mongoose.model('user', userSchema)
 
 export default User

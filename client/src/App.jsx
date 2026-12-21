@@ -7,8 +7,8 @@ import Login from './pages/Login';
 import Profile from './pages/Profile';
 import Signup from './pages/Signup';
 import EditProfile from './components/EditProfile';
-import SavedFlights from './pages/SavedFlights';
 import BookFlight from './pages/BookFlight';
+import SeatMap from './pages/SeatMap';
 
 export default function App() {
   return <>
@@ -22,7 +22,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element = {<Signup/>} />
         <Route path="/editprofile" element = {<EditProfile/>} />
-        <Route path="/saved" element = {<SavedFlights/>} />
+        <Route path="/seat" element = {<SeatMap/>} />
         <Route path="/profile" element = {<Profile/>} />
 
         <Route path="*" element={<section className="panel"><h1>Page not found</h1><Link to="/">Return home</Link></section>} />

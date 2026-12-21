@@ -11,7 +11,7 @@ export default function Navbar() {
         <NavLink to="/" end>Home</NavLink>
         <NavLink to="/flights">Flights</NavLink>
         <NavLink to="/profile">Profile</NavLink>
-        <NavLink to="/saved">Saved</NavLink>
+        <NavLink to="/seat">Seat</NavLink>
         <NavLink to="/login">Login</NavLink>
 
         <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} aria-pressed={theme === 'dark'}>{theme === 'light' ? '☾ Dark' : '☀ Light'}</button>
