@@ -14,24 +14,20 @@ export default function FlightDetails() {
     phone: 0,
   });
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
-  function handleSubmit(e) {
-    e.preventDefault();
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!flight) return;
 
-    console.log('handle submit triggered')
-    
-      const booking = {
-        flight: flight.flightNumber,
-        Passenger : passenger
-      };
+    const passengerName = `${passenger.name} ${passenger.lastname}`.trim();
+    if (!passengerName) return;
 
-      console.log(booking)
-
-      // navigate("/saved");
-    
-    
+    navigate(`/flights/${flight.id}/book`, {
+      state: { passengerName },
+    });
   }
+  // Why: The URL tells the booking page which flight to load. Navigation state prefills the passenger name. This first booking saves the name, seat, user, flight, and fare.
 
   useEffect(() => {
     const controller = new AbortController();
@@ -126,7 +122,7 @@ export default function FlightDetails() {
         <span className="eyebrow">WELCOME ABOARD</span>
         <h2>Passenger Details</h2>
         <p>Your journey continues here.</p>
-        
+
         <form onSubmit={handleSubmit}>
           <label htmlFor="name">First Name</label>
           <input
@@ -167,7 +163,9 @@ export default function FlightDetails() {
             id="phone"
             type="number"
             value={passenger.phone}
-            onChange={(e) => setPassenger({ ...passenger, phone: e.target.value })}
+            onChange={(e) =>
+              setPassenger({ ...passenger, phone: e.target.value })
+            }
             placeholder="Enter your phone number"
             required
           />

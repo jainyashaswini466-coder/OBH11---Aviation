@@ -1,45 +1,57 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
+import SeatMap from "./SeatMap";
 import { API_URL } from "../api";
-
-const letters = ["A", "B", "C", "D", "E", "F"];
 
 export default function BookFlight() {
   const { id } = useParams();
-  return <SeatMap key={id} flightId={id} />;
-}
+  const { state } = useLocation();
 
-function SeatMap({ flightId }) {
-  const [seatMap, setSeatMap] = useState(null);
+  return (
+    <BookingForm
+      key={id}
+      flightId={id}
+      initialName={state?.passengerName ?? ""}
+    />
+  );
+}
+// SeatMap renders buttons. BookFlight owns the selection and sends the POST. After a refresh, its GET request reads bookedSeats from the server and passes them back to SeatMap.
+function BookingForm({ flightId, initialName }) {
+  const [flight, setFlight] = useState(null);
+  const [passengerName, setPassengerName] = useState(initialName);
   const [selectedSeat, setSelectedSeat] = useState("");
   const [message, setMessage] = useState("");
-  const [confirmation, setConfirmation] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
 
-  const flightUrl = `${API_URL}/flights/${flightId}`;
+  const flightUrl = `${API_URL}/flights/${encodeURIComponent(flightId)}`;
 
   useEffect(() => {
     const controller = new AbortController();
 
-    async function loadSeats() {
+    async function loadFlight() {
       try {
-        const response = await fetch(`${flightUrl}/seats`, {
+        const response = await fetch(flightUrl, {
           signal: controller.signal,
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.message || "Could not load seats.");
-        setSeatMap(data);
+
+        if (!response.ok) throw new Error(data.message || "Could not load flight.");
+
+        setFlight(data);
       } catch (error) {
         if (error.name !== "AbortError") setMessage(error.message);
       }
     }
 
-    loadSeats();
+    loadFlight();
     return () => controller.abort();
   }, [flightUrl]);
 
-  async function confirmSeat() {
-    if (!selectedSeat || saving || confirmation) return;
+  async function confirmBooking(event) {
+    event.preventDefault();
+    if (!selectedSeat || !passengerName.trim() || saving || confirmation) return;
+
     setSaving(true);
     setMessage("");
 
@@ -48,23 +60,20 @@ function SeatMap({ flightId }) {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ seat: selectedSeat }),
+        body: JSON.stringify({ passengerName, seat: selectedSeat }),
       });
-
       const data = await response.json();
-      if (response.status === 409) {
-        setSeatMap((map) => ({
-          ...map,
-          bookedSeats: [...map.bookedSeats, selectedSeat],
+
+      if (response.ok || response.status === 409) {
+        setFlight((current) => ({
+          ...current,
+          bookedSeats: [...current.bookedSeats, selectedSeat],
         }));
         setSelectedSeat("");
       }
-      if (!response.ok) throw new Error(data.message || "Could not book the seat.");
 
-      setSeatMap((map) => ({
-        ...map,
-        bookedSeats: [...map.bookedSeats, data.seat],
-      }));
+      if (!response.ok) throw new Error(data.message || "Booking failed.");
+
       setConfirmation(data);
     } catch (error) {
       setMessage(error.message);
@@ -73,47 +82,47 @@ function SeatMap({ flightId }) {
     }
   }
 
-  if (!seatMap) return <p role="status">{message || "Loading seats…"}</p>;
+  if (!flight) return <p role="status">{message || "Loading flight…"}</p>;
 
   return (
     <section className="panel">
-      <h1>Choose a seat</h1>
-      {Array.from({ length: seatMap.seatRows }, (_, index) => (
-        <div className="seat-row" key={index + 1}>
-          {letters.map((letter) => {
-            const seat = `${index + 1}${letter}`;
-            const booked = seatMap.bookedSeats.includes(seat);
+      <h1>{flight.origin} → {flight.destination}</h1>
+      <h3>{flight.flightNumber}</h3>
+      <form onSubmit={confirmBooking}>
+        <label>
+          Passenger name{" "}
+          <input
+            value={passengerName}
+            onChange={(event) => setPassengerName(event.target.value)}
+            required
+            disabled={saving || Boolean(confirmation)}
+          />
+        </label>
 
-            return (
-              <button
-                className="seat"
-                key={seat}
-                type="button"
-                disabled={booked || saving || Boolean(confirmation)}
-                aria-pressed={!booked && seat === selectedSeat}
-                onClick={() => setSelectedSeat(seat)}
-              >
-                {seat}{booked ? " ×" : ""}
-              </button>
-            );
-          })}
-        </div>
-      ))}
-      <p>× Booked</p>
-      <p role="status">
-        {confirmation
-          ? `Seat ${confirmation.seat} confirmed. Booking ID: ${confirmation.bookingId}`
-          : `Selected seat: ${selectedSeat || "none"}`}
-      </p>
-      {message && <p role="alert">{message}</p>}
-      <button
-        className="button"
-        type="button"
-        disabled={!selectedSeat || saving || Boolean(confirmation)}
-        onClick={confirmSeat}
-      >
-        {saving ? "Confirming…" : "Confirm seat"}
-      </button>
+        <SeatMap
+          seatRows={flight.seatRows}
+          bookedSeats={flight.bookedSeats}
+          selectedSeat={selectedSeat}
+          onSelect={setSelectedSeat}
+          disabled={saving || Boolean(confirmation)}
+        />
+
+        <p role="status">
+          {confirmation
+            ? `Seat ${confirmation.seat} confirmed. Booking ID: ${confirmation.bookingId}`
+            : `Selected seat: ${selectedSeat || "none"}`}
+        </p>
+
+        {message && <p role="alert">{message}</p>}
+
+        <button
+          className="button"
+          type="submit"
+          disabled={!selectedSeat || !passengerName.trim() || saving || Boolean(confirmation)}
+        >
+          {saving ? "Confirming…" : "Confirm booking"}
+        </button>
+      </form>
     </section>
   );
 }

@@ -5,9 +5,10 @@ import multer from "multer";
 import path from "node:path";
 import mongoose from "mongoose";
 
-import authRouter, { verifyToken } from "./Routes/auth.routes.js"
+import authRouter, { verifyToken } from "./Routes/auth.routes.js";
 import flights from "./data/flights.js";
 import User from "./Model/User.js";
+import Booking from "./Model/Booking.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -21,7 +22,7 @@ app.use(
   cors({
     origin: "http://localhost:5173",
     credentials: true,
-  })
+  }),
 );
 app.use(express.json());
 app.use(cookieParser());
@@ -62,34 +63,99 @@ app.get("/api/flights", (req, res) => {
   return res.json(flights);
 });
 
-app.get("/api/flights/:id", (req, res) => {
-  const flight = flights.find((flight) => flight.id === req.params.id);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const SEAT_ROWS = 20;
+
+app.get("/api/flights/:id", async (req, res) => {
+  console.log("Updated flight details handler hit")
+  //check if Flight model is supposed to be considered.
+  const flight = flights.find((item) => item.id === req.params.id);
 
   if (!flight) {
     return res.status(404).json({ message: "Flight not found." });
   }
+  
+  // study
+  {  const bookings = await Booking.find({ flightId: flight.id }).select("seat");
 
-  return res.json(flight);
-});
-
-app.get("/flights/:id/seats", async (req, res) => {
-  const flight = await Flight.findOne({ id: req.params.id });
-  if (!flight) {
-    return res.status(404).json({ message: "Flight not found. Seed flights first." });
-  }
-
-  const bookings = await Booking.find({ flightId: flight._id }).select("seat");
   return res.json({
-    seatRows: flight.seatRows,
+    ...flight,
+    seatRows: 20,
     bookedSeats: bookings.map((booking) => booking.seat),
-  });
+  });}
 });
 
-app.get('/users',async (req,res)=>{
-  const users = await User.find({})
 
-  res.json(users)
-})
+
+app.post("/api/flights/:id/bookings", verifyToken, async (req, res) => {
+  const flight = flights.find((item) => item.id === req.params.id);
+  //search on the flight model instead of server flights file
+  if (!flight) {
+    return res.status(404).json({ message: "Flight not found." });
+  }
+  const { passengerName, seat } = req.body ?? {};
+  try {
+    const booking = await Booking.create({
+      flightId: flight.id,
+      userId: req.user._id,
+      passengerName: passengerName.trim(),
+      seat,
+      totalPrice: flight.price,
+    });
+
+
+    return res.status(201).json({
+      bookingId: booking._id,
+      seat: booking.seat,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: "That seat is already booked. Choose another.",
+      });
+    }
+
+    throw error;
+  }
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+app.get("/users", async (req, res) => {
+  const users = await User.find({});
+
+  res.json(users);
+});
 
 app.use((req, res) => {
   return res.status(404).json({ message: "Route not found." });
@@ -110,11 +176,15 @@ app.use((error, req, res, next) => {
   }
 
   console.error("Request failed:", error.name);
-  return res.status(500).json({ message: "Something went wrong on the server." });
+  return res
+    .status(500)
+    .json({ message: "Something went wrong on the server." });
 });
 
 await mongoose.connect(mongoUrl);
 console.log("MongoDB connected");
+
+await Booking.createIndexes();
 
 app.listen(port, () => {
   console.log(`Flight API running on http://localhost:${port}`);

@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch --env-file-if-exists=.env server.js",
-    "start": "nodemon --env-file-if-exists=.env server.js"
+    "dev": "node server.js",
+    "start": "nodemon server.js"
   },
   "engines": {
     "node": ">=22.12.0"

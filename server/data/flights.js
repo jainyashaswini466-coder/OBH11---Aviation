@@ -72,7 +72,8 @@ const flights = [
     duration: "1h 10m",
     price: 3100,
     baggage: "15 kg checked + 7 kg cabin",
-    aircraft: "Airbus A320"
+    aircraft: "Airbus A320",
+    // bookedSeats : [{A1:''}]
   },
   {
     id: "6",
@@ -182,7 +183,7 @@ const flights = [
     id: "13",
     airline: "Skyline Air",
     flightNumber: "SA 501",
-    origin: "Chennai",
+    origin: "Delhi",
     destination: "Hyderabad",
     route: "MAA → HYD",
     departure: "06:45",
@@ -210,7 +211,7 @@ const flights = [
     id: "15",
     airline: "Skyline Air",
     flightNumber: "SA 503",
-    origin: "Chennai",
+    origin: "Delhi",
     destination: "Hyderabad",
     route: "MAA → HYD",
     departure: "20:00",

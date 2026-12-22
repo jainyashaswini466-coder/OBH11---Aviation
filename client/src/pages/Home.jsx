@@ -16,10 +16,10 @@ export default function Home() {
 
         <datalist id="cities">
           <option value="Delhi" />
-          <option value="Hyderabad" />
           <option value="Mumbai" />
-          <option value="bengaluru" />
+          <option value="Bengaluru" />
           <option value="Chennai" />
+          <option value="Hyderabad" />
         </datalist>
 
         <form action="/flights" method="get">

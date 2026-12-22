@@ -51,3 +51,22 @@
   color: #64748b;
   font-size: 12px;
 }
+
+.seat-map-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.seat[aria-pressed="true"],
+.seat[aria-pressed="true"]:hover {
+  background: #174a9c;
+  color: white;
+}
+
+.seat[data-booked="true"],
+.seat[data-booked="true"]:hover {
+  background: #e2e8f0;
+  color: #334155;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
